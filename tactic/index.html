@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tactic fléchettes</title>
+<meta name="description" content="Tactic à fléchettes : cut-throat sur les cases 11 à 20, plus le double et le triple.">
+<meta name="theme-color" content="#0E1512">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<noscript><p class="noscript">Cette page a besoin de JavaScript pour fonctionner.</p></noscript>
+<main>
+  <header class="top">
+    <h1 class="brand">Tactic <img class="logo" src="../assets/logo.png" alt="Chicodart"></h1>
+    <div class="bar"><a class="btn ghost" href="../">Jeux</a><button class="btn ghost" id="menu" hidden>Réglages</button></div>
+  </header>
+
+  <section id="tsetup" class="card" data-screen="tsetup" hidden>
+    <h2 class="sect">Tactic</h2>
+    <p class="hint" id="tdesc"></p>
+    <div class="field">
+      <span class="flabel">Joueurs</span>
+      <div class="plist" id="tplist"></div>
+      <button class="btn ghost" id="taddP">+ Ajouter un joueur</button>
+    </div>
+    <button class="btn" id="tresume" hidden>Reprendre la partie en cours</button>
+    <button class="btn primary" id="tstart">Commencer</button>
+  </section>
+
+  <section id="tgame" data-screen="tgame" hidden>
+    <div class="status">
+      <div class="turn" id="tturn"></div>
+      <div class="count" id="tcount"></div>
+    </div>
+
+    <div class="ctable" id="ttable"></div>
+    <p class="note" id="tinfo" aria-live="polite"></p>
+
+    <div class="mult" id="tmult" role="group" aria-label="Type de fléchette">
+      <button data-m="1" aria-pressed="true">Simple</button>
+      <button data-m="2" aria-pressed="false">Double</button>
+      <button data-m="3" aria-pressed="false">Triple</button>
+    </div>
+
+    <div class="keypad" id="tkeys"></div>
+
+    <div class="actions two">
+      <button class="btn" id="tundo">Annuler</button>
+      <button class="btn" id="tpass">Joueur suivant</button>
+    </div>
+
+    <section class="card end" id="tend" hidden>
+      <h2 id="ttitle"></h2>
+      <p id="ttext"></p>
+      <div class="row2">
+        <button class="btn primary" id="tagain">Rejouer</button>
+        <button class="btn" id="tchange">Joueurs</button>
+      </div>
+    </section>
+  </section>
+
+  <div class="toast" id="toast" hidden></div>
+</main>
+<script>
+const KEY = 'tactic-v1';
+</script>
+<script src="../assets/common.js"></script>
+<script src="../js/tactic.js"></script>
+</body>
+</html>

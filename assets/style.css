@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 button:disabled{opacity:.4;cursor:default}
 .btn:focus-visible,.cell:focus-visible,.toggle:focus-visible,.mult button:focus-visible,.key:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .brand{margin:0;font-family:var(--display);font-weight:800;font-size:1.7rem;line-height:1;text-transform:uppercase;letter-spacing:.02em}
 .brand span{color:var(--gold)}
 .brand img.logo{display:block;width:min(240px,62vw);height:auto;margin-top:8px}
