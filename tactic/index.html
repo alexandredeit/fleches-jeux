@@ -12,6 +12,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
+<style>
+.wide{grid-column:1/-1}
+.tchoice{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;z-index:50}
+.tchoice-box{background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:18px;display:grid;gap:10px;width:min(360px,100%)}
+.tchoice-box h2{margin:0;font-family:var(--display);font-weight:800;font-size:1.8rem;text-transform:uppercase;color:var(--gold);text-align:center}
+.tchoice-box p{margin:0;color:var(--muted);text-align:center}
+.tchoice-box .btn{min-height:52px}
+</style>
 </head>
 <body>
 <noscript><p class="noscript">Cette page a besoin de JavaScript pour fonctionner.</p></noscript>
@@ -51,9 +59,7 @@
     <div class="keypad" id="tkeys"></div>
 
     <div class="actions" id="tneutral">
-      <button class="btn" data-k="DBL">Double</button>
-      <button class="btn" data-k="TRP">Triple</button>
-      <button class="btn" data-k="miss">Raté</button>
+      <button class="btn wide" data-k="miss">Raté</button>
     </div>
 
     <div class="actions two">
@@ -73,6 +79,16 @@
 
   <div class="toast" id="toast" hidden></div>
 </main>
+
+<div class="tchoice" id="tchoice" role="dialog" aria-modal="true" aria-labelledby="tchoiceTitle" hidden>
+  <div class="tchoice-box">
+    <h2 id="tchoiceTitle"></h2>
+    <p>Où va cette fléchette ?</p>
+    <button class="btn primary" id="tchoiceNum"></button>
+    <button class="btn" id="tchoiceSpec"></button>
+    <button class="btn ghost" id="tchoiceCancel">Annuler</button>
+  </div>
+</div>
 <script>
 const KEY = 'tactic-v1';
 </script>

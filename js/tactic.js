@@ -3,7 +3,7 @@
 const TAC_NUMS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 const TAC_TARGETS = TAC_NUMS.concat(['DBL', 'TRP']);   // 'DBL' et 'TRP' : doubles et triples de n'importe quel chiffre
 const TAC_COLORS = ['#FF5C4D', '#3FD29A', '#F2B84B', '#7AA7FF', '#E58AE5', '#9BE564'];
-const TAC_DESC = 'Cases 11 à 20, plus une case « Double » et une case « Triple ». Sur 11 à 20 : simple = 1 marque, double = 2, triple = 3. Une case est fermée à 3 marques ; les marques en trop rapportent des points aux adversaires qui ne l’ont pas encore fermée. Les boutons « Double » et « Triple » marquent une marque sur leur case, sans chiffre : au choix, le joueur peut marquer la case double avec ce bouton, ou mettre deux fois le chiffre. Ces deux cases ne rapportent pas de points. Gagne celui qui ferme toutes les cases avec le moins de points.';
+const TAC_DESC = 'Cases 11 à 20, plus une case « Double » et une case « Triple ». Sur 11 à 20 : simple = 1 marque, double = 2, triple = 3. Une case est fermée à 3 marques ; les marques en trop rapportent des points aux adversaires qui ne l’ont pas encore fermée. Pour un double ou un triple, une fenêtre demande si la fléchette va sur le chiffre (deux ou trois marques) ou sur la case Double ou Triple (une marque). Ces deux cases ne rapportent pas de points. Gagne celui qui ferme toutes les cases avec le moins de points.';
 
 let tacCfg = { names: ['Joueur 1', 'Joueur 2'] };
 let tc = null;
@@ -59,13 +59,11 @@ function newTactic() {
   refreshTac();
 }
 
-// Une fléchette sur un chiffre (11 à 20) avec le multiplicateur choisi, ou null pour une fléchette ratée
-function tacDart(n) {
-  if (!tc || tc.winner !== null) return;
+// Une fléchette sur un chiffre (11 à 20) avec le multiplicateur m, ou null pour une fléchette ratée
+function tacThrowNumber(n, m) {
   history.push(JSON.stringify(tc));
   if (history.length > 300) history.shift();
   const p = tc.turn;
-  const m = mult;
   tc.thrown[p]++;
   tc.darts++;
   let text;
@@ -81,6 +79,13 @@ function tacDart(n) {
   tacEndDart(text);
 }
 
+// Appui sur un chiffre : avec Double ou Triple, le joueur choisit entre le chiffre et la case
+function tacDart(n) {
+  if (!tc || tc.winner !== null) return;
+  if (n !== null && mult > 1) { openTacChoice(n, mult); return; }
+  tacThrowNumber(n, 1);
+}
+
 // Case neutre « Double » ou « Triple » (key = 'DBL' ou 'TRP') : une marque, sans chiffre
 function tacSpecial(key) {
   if (!tc || tc.winner !== null) return;
@@ -93,6 +98,25 @@ function tacSpecial(key) {
   tacHit(p, ti, 1);
   buzz();
   tacEndDart(`${tacLabel(key)} : ${Math.min(tc.marks[p][ti], 3)}/3`);
+}
+
+// Fenêtre de choix : Double ou Triple sur un chiffre, ou la case correspondante
+let tacPending = null;
+
+function openTacChoice(n, m) {
+  tacPending = { n, m };
+  const key = m === 3 ? 'TRP' : 'DBL';
+  const label = tacLabel(key);
+  $('tchoiceTitle').textContent = `${label} ${n}`;
+  $('tchoiceNum').textContent = `Sur le ${n} (${m} marques)`;
+  $('tchoiceSpec').textContent = `Remplir la case ${label} (1 marque)`;
+  $('tchoice').hidden = false;
+  $('tchoiceNum').focus();
+}
+
+function closeTacChoice() {
+  tacPending = null;
+  $('tchoice').hidden = true;
 }
 
 function tacEndDart(text) {
@@ -223,9 +247,19 @@ $('tkeys').addEventListener('click', e => {
 $('tneutral').addEventListener('click', e => {
   const b = e.target.closest('[data-k]');
   if (!b || b.disabled) return;
-  if (b.dataset.k === 'miss') tacDart(null);
+  if (b.dataset.k === 'miss') tacThrowNumber(null, 1);
   else tacSpecial(b.dataset.k);
 });
+$('tchoiceNum').addEventListener('click', () => {
+  const pd = tacPending; closeTacChoice();
+  if (pd) { setMult(1); tacThrowNumber(pd.n, pd.m); }
+});
+$('tchoiceSpec').addEventListener('click', () => {
+  const pd = tacPending; closeTacChoice();
+  if (pd) { setMult(1); tacSpecial(pd.m === 3 ? 'TRP' : 'DBL'); }
+});
+$('tchoiceCancel').addEventListener('click', closeTacChoice);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && tacPending) closeTacChoice(); });
 $('tundo').addEventListener('click', tacUndo);
 $('tpass').addEventListener('click', tacPass);
 $('tagain').addEventListener('click', newTactic);
