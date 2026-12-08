@@ -3,7 +3,7 @@
 const TAC_NUMS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 const TAC_TARGETS = TAC_NUMS.concat(['DBL', 'TRP']);   // 'DBL' et 'TRP' : doubles et triples de n'importe quel chiffre
 const TAC_COLORS = ['#FF5C4D', '#3FD29A', '#F2B84B', '#7AA7FF', '#E58AE5', '#9BE564'];
-const TAC_DESC = 'Cases 11 à 20, plus le double et le triple. Sur 11 à 20 : simple = 1 marque, double = 2, triple = 3. Une case est fermée à 3 marques ; les marques en trop rapportent des points aux adversaires qui ne l’ont pas encore fermée. Pour le double et le triple : chaque double (ou triple) de n’importe quel chiffre compte 1 marque, il en faut 3 pour fermer. Ces deux cases ne rapportent pas de points. Gagne celui qui ferme toutes les cases avec le moins de points.';
+const TAC_DESC = 'Cases 11 à 20, plus une case « Double » et une case « Triple ». Sur 11 à 20 : simple = 1 marque, double = 2, triple = 3. Une case est fermée à 3 marques ; les marques en trop rapportent des points aux adversaires qui ne l’ont pas encore fermée. Les boutons « Case double » et « Case triple » marquent une marque sur leur case, sans chiffre : au choix, le joueur peut marquer la case double avec ce bouton, ou mettre deux fois le chiffre. Ces deux cases ne rapportent pas de points. Gagne celui qui ferme toutes les cases avec le moins de points.';
 
 let tacCfg = { names: ['Joueur 1', 'Joueur 2'] };
 let tc = null;
@@ -13,8 +13,7 @@ const tacValue = t => (typeof t === 'number' ? t : 0);
 const tacColor = q => TAC_COLORS[q % TAC_COLORS.length];
 
 function buildTacKeys() {
-  $('tkeys').innerHTML = Array.from({ length: 20 }, (_, k) => `<button class="key" data-n="${k + 1}">${k + 1}</button>`).join('')
-    + '<button class="key" data-sp="0">Raté</button>';
+  $('tkeys').innerHTML = TAC_NUMS.map(n => `<button class="key" data-n="${n}">${n}</button>`).join('');
 }
 
 // Ajoute m marques sur la case ti du joueur p ; les marques en trop donnent des points aux adversaires ouverts
@@ -60,7 +59,7 @@ function newTactic() {
   refreshTac();
 }
 
-// n : 1 à 20, ou null pour une fléchette ratée
+// Une fléchette sur un chiffre (11 à 20) avec le multiplicateur choisi, ou null pour une fléchette ratée
 function tacDart(n) {
   if (!tc || tc.winner !== null) return;
   history.push(JSON.stringify(tc));
@@ -69,30 +68,38 @@ function tacDart(n) {
   const m = mult;
   tc.thrown[p]++;
   tc.darts++;
-  const parts = [];
-  let pts = 0;
+  let text;
   if (n === null) {
-    parts.push('Fléchette ratée');
+    text = 'Fléchette ratée';
   } else {
-    if (n >= 11) {
-      const ti = tc.targets.indexOf(n);
-      pts += tacHit(p, ti, m);
-      parts.push(`${m === 3 ? 'Triple ' : m === 2 ? 'Double ' : ''}${n} : ${Math.min(tc.marks[p][ti], 3)}/3`);
-    }
-    if (m >= 2) {
-      const key = m === 2 ? 'DBL' : 'TRP';
-      const ti = tc.targets.indexOf(key);
-      tacHit(p, ti, 1);
-      parts.push(`${tacLabel(key)} : ${Math.min(tc.marks[p][ti], 3)}/3`);
-    }
-    if (n < 11 && m === 1) parts.push(`${n} : pas une case`);
-    if (pts) parts.push(`+${pts} aux adversaires`);
+    const ti = tc.targets.indexOf(n);
+    const pts = tacHit(p, ti, m);
+    text = `${m === 3 ? 'Triple ' : m === 2 ? 'Double ' : ''}${n} : ${Math.min(tc.marks[p][ti], 3)}/3`;
+    if (pts) text += ` · +${pts} aux adversaires`;
     buzz();
   }
+  tacEndDart(text);
+}
+
+// Case neutre « Double » ou « Triple » (key = 'DBL' ou 'TRP') : une marque, sans chiffre
+function tacSpecial(key) {
+  if (!tc || tc.winner !== null) return;
+  history.push(JSON.stringify(tc));
+  if (history.length > 300) history.shift();
+  const p = tc.turn;
+  tc.thrown[p]++;
+  tc.darts++;
+  const ti = tc.targets.indexOf(key);
+  tacHit(p, ti, 1);
+  buzz();
+  tacEndDart(`${tacLabel(key)} : ${Math.min(tc.marks[p][ti], 3)}/3`);
+}
+
+function tacEndDart(text) {
   checkTacWin();
-  tc.info = parts.join(' · ');
+  tc.info = text;
   setMult(1);
-  toast(tc.info);
+  toast(text);
   refreshTac();
 }
 
@@ -146,6 +153,7 @@ function renderTactic() {
   $('tinfo').textContent = tc.info || '';
   $('tmult').querySelectorAll('button').forEach(b => { b.disabled = over; });
   $('tkeys').querySelectorAll('.key').forEach(b => { b.disabled = over; });
+  $('tneutral').querySelectorAll('.btn').forEach(b => { b.disabled = over; });
   $('tpass').disabled = over;
   $('tundo').disabled = !history.length;
 
@@ -210,8 +218,13 @@ $('tresume').addEventListener('click', () => { show('tgame'); renderTactic(); })
 $('tkeys').addEventListener('click', e => {
   const b = e.target.closest('.key');
   if (!b || b.disabled) return;
-  if (b.dataset.sp !== undefined) tacDart(null);
-  else tacDart(+b.dataset.n);
+  tacDart(+b.dataset.n);
+});
+$('tneutral').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]');
+  if (!b || b.disabled) return;
+  if (b.dataset.k === 'miss') tacDart(null);
+  else tacSpecial(b.dataset.k);
 });
 $('tundo').addEventListener('click', tacUndo);
 $('tpass').addEventListener('click', tacPass);

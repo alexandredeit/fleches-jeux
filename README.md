@@ -8,7 +8,7 @@ Sept jeux de fléchettes dans une page web, pensés pour le téléphone :
 - **Jeu des vies - classique** : chacun doit faire plus que le joueur qui vient de jouer, sinon il perd une vie.
 - **X01** : partir de 301, 501 ou 701 et finir à zéro, avec ou sans « double pour finir ».
 - **Cricket** : trois modes. Le cricket standard ferme 15 à 20 et la bulle, le cut-throat envoie les points aux adversaires, et le cricket caché utilise sept cases tirées au hasard parmi 1 à 20 et la bulle.
-- **Tactic** : cut-throat sur les cases 11 à 20, plus deux cases « double » et « triple ». Chaque double (ou triple) de n'importe quel chiffre compte une marque sur sa case, il en faut trois pour la fermer. Pas de bulle.
+- **Tactic** : cut-throat sur les cases 11 à 20, plus une case « double » et une case « triple ». Un double (ou triple) se marque en mettant deux fois (ou trois fois) le chiffre, ou avec les boutons « Case double » et « Case triple », qui marquent une marque sans chiffre. Il en faut trois pour fermer une case. Pas de bulle.
 
 Il n'y a ni serveur ni compte. Tout fonctionne dans le navigateur, et la partie en cours est sauvegardée sur l'appareil.
 
