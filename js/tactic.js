@@ -3,7 +3,7 @@
 const TAC_NUMS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 const TAC_TARGETS = TAC_NUMS.concat(['DBL', 'TRP']);   // 'DBL' et 'TRP' : doubles et triples de n'importe quel chiffre
 const TAC_COLORS = ['#FF5C4D', '#3FD29A', '#F2B84B', '#7AA7FF', '#E58AE5', '#9BE564'];
-const TAC_DESC = 'Cases 11 à 20, plus une case « Double » et une case « Triple ». Sur 11 à 20 : simple = 1 marque, double = 2, triple = 3. Une case est fermée à 3 marques ; les marques en trop rapportent des points aux adversaires qui ne l’ont pas encore fermée. Les boutons « Case double » et « Case triple » marquent une marque sur leur case, sans chiffre : au choix, le joueur peut marquer la case double avec ce bouton, ou mettre deux fois le chiffre. Ces deux cases ne rapportent pas de points. Gagne celui qui ferme toutes les cases avec le moins de points.';
+const TAC_DESC = 'Cases 11 à 20, plus une case « Double » et une case « Triple ». Sur 11 à 20 : simple = 1 marque, double = 2, triple = 3. Une case est fermée à 3 marques ; les marques en trop rapportent des points aux adversaires qui ne l’ont pas encore fermée. Les boutons « Double » et « Triple » marquent une marque sur leur case, sans chiffre : au choix, le joueur peut marquer la case double avec ce bouton, ou mettre deux fois le chiffre. Ces deux cases ne rapportent pas de points. Gagne celui qui ferme toutes les cases avec le moins de points.';
 
 let tacCfg = { names: ['Joueur 1', 'Joueur 2'] };
 let tc = null;
