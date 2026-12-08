@@ -95,7 +95,7 @@ function passTrois() {
 function endTour(msg) {
   lv.done.push({ sniper: lv.sniper, pts: lv.tourPts.slice() });
   lv.phase = lv.tourNo < 2 ? 'tourEnd' : 'over';
-  lv.info = msg;
+  lv.info = lv.tourNo < 2 ? `${msg} Au tour 2, ${lv.names[1 - lv.sniper]} sera sniper (rôles inversés).` : msg;
   lv.log = [];
 }
 
@@ -173,6 +173,7 @@ function renderTrois() {
   $('tundo').disabled = !history.length;
 
   $('tend').hidden = !(between || over);
+  if (between) $('tend').scrollIntoView({ block: 'center', behavior: 'smooth' });
   $('tnext').hidden = !between;
   $('tagain').hidden = !over;
   if (between) {
